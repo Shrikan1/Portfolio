@@ -1,8 +1,8 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { MotionConfig } from 'framer-motion';
 import Lenis from 'lenis';
 import { CustomCursor } from './components/CustomCursor';
-import { Navbar } from './components/ScrollProgressHUD';
+import { Navbar, PressIntroCurtain } from './components/ScrollProgressHUD';
 import { HeroSection } from './components/HeroSection';
 import { MarqueeStrip } from './components/Reveal';
 import { AboutSection } from './components/AboutSection';
@@ -42,6 +42,9 @@ export function App() {
       {/* Custom inverted crosshair cursor */}
       <CustomCursor />
 
+      {/* Quick once-per-session editorial press-curtain intro */}
+      <PressIntroCurtain />
+
       {/* Fixed brutalist broadsheet navigation */}
       <Navbar />
 
@@ -56,9 +59,7 @@ export function App() {
           items={[
             'SHRIKANT DHOTRE',
             'FULL STACK DEVELOPER',
-            'REACT.JS & NODE.JS',
-            'POSTGRESQL & GIT',
-            'DOCKER & LINUX VPS',
+            'SOFTWARE DEVELOPER',
             'CGPA 9.12 / 10',
           ]}
         />

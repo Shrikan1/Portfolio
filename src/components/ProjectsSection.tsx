@@ -1,15 +1,14 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   AnimatePresence,
   motion,
-  MotionValue,
   useScroll,
   useTransform,
 } from 'framer-motion';
-import { ArrowUpRight, ExternalLink, Github, X } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { ProjectItem, PROJECTS } from '../data/portfolioData';
 import { BarcodeSVG, ProjectVisual } from './EditorialArt';
-import { PressReveal, ScrambleText, TiltCard } from './Reveal';
+import { PressReveal, ScrambleText } from './Reveal';
 
 const CATEGORIES = ['ALL', 'FULL-STACK', 'AI / DATA'] as const;
 
@@ -20,234 +19,263 @@ const REAL_ARTWORK: Record<string, string> = {
   tracktoken: '/assets/project-tracktoken.png',
 };
 
-interface CardContentProps {
+/** Concise 3-bullet highlights per project (reduces clutter — bullets + Live button only) */
+const PROJECT_BULLETS: Record<string, string[]> = {
+  'crossq-institute': [
+    'Live learning platform serving ~100 users across 5–6 courses & daily quizzes',
+    'Migrated Supabase to Neon PostgreSQL with 40 validated table schemas',
+    'Cut ESLint errors 757 → 0; deployed on Linux VPS with Nginx & SSL',
+  ],
+  'carbon-x-planet': [
+    'Carbon credit registry backend with 88 Postman-tested REST APIs',
+    'Role-based access control (RBAC) across 4 user roles',
+    'Solidity smart contracts paired with IPFS document verification',
+  ],
+  studynotion: [
+    'Full-stack MERN LMS with course publishing & student enrollment',
+    'JWT role-based authentication for instructors & students',
+    'Redux Toolkit state management & Cloudinary media uploads',
+  ],
+  tracktoken: [
+    'Compares LLM API costs across 6 providers with no login required',
+    'Estimates prompt-caching & batch savings for up to 10 workloads',
+    'Generates shareable cost-optimization report links',
+  ],
+};
+
+/** Thin crimson editorial crosshair echoing the registration marks in project_section.jpg */
+const RegCrosshair: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+    <line x1="8" y1="0" x2="8" y2="16" stroke="#c81e1e" strokeWidth="1" />
+    <line x1="0" y1="8" x2="16" y2="8" stroke="#c81e1e" strokeWidth="1" />
+  </svg>
+);
+
+interface CoverSpreadProps {
   project: ProjectItem;
-  isHovered: boolean;
-  isOddLast: boolean;
-  onEnter: () => void;
-  onLeave: () => void;
-  onSelect: () => void;
+  index: number;
 }
 
-const ProjectCardBody: React.FC<CardContentProps> = ({
-  project,
-  isHovered,
-  isOddLast,
-  onEnter,
-  onLeave,
-  onSelect,
-}) => {
+/**
+ * Full-width editorial magazine cover spread inspired by Reference/project_section.jpg.
+ * Giant crimson issue numeral bleeds across the seam between crisp serif masthead and artwork.
+ */
+const MagazineCoverSpread: React.FC<CoverSpreadProps> = ({ project, index }) => {
+  const spreadRef = useRef<HTMLElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: spreadRef,
+    offset: ['start end', 'end start'],
+  });
+
+  const isReversed = index % 2 === 1;
+  const issueNum = String(index + 1).padStart(2, '0');
   const artworkSrc = REAL_ARTWORK[project.id];
+  const bullets = PROJECT_BULLETS[project.id] ?? [project.summary];
+
+  // Scroll-driven depth shear: crimson numeral slides smoothly across the cover seam
+  const numeralX = useTransform(
+    scrollYProgress,
+    [0, 1],
+    isReversed ? [24, -24] : [-24, 24]
+  );
+  const imageY = useTransform(scrollYProgress, [0, 1], [6, -6]);
 
   return (
     <motion.article
-      onMouseEnter={onEnter}
-      onMouseLeave={onLeave}
-      onClick={onSelect}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onSelect();
-        }
-      }}
-      role="button"
-      tabIndex={0}
-      aria-label={`Inspect ${project.title} case study`}
-      data-cursor="INSPECT"
-      className="h-full group cursor-pointer border-2 border-ink bg-paper shadow-[8px_8px_0_#0b0b0b] hover:shadow-[12px_12px_0_#c81e1e] hover:-translate-x-1 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stamp focus-visible:ring-offset-2 focus-visible:ring-offset-paper transition-all duration-200 flex flex-col justify-between glitch-hover"
+      ref={spreadRef}
+      initial={{ opacity: 0, y: 36 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 'some' }}
+      transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+      className="group relative border-t-2 border-ink pt-8 md:pt-12 pb-10 md:pb-14"
     >
-      {/* Top dossier bar */}
-      <div className="flex items-center justify-between border-b-2 border-ink px-4 py-2 bg-ink text-paper font-mono text-[10px] font-bold tracking-[0.2em]">
-        <div className="flex items-center gap-2">
-          <span className="w-1.5 h-1.5 bg-stamp" />
-          <span>{project.issue}</span>
-        </div>
-        <span>
-          {project.category} // {project.year}
-        </span>
-      </div>
+      {/* Razor-sharp crimson registration hairline slicing behind the magazine spread seam */}
+      <motion.div
+        aria-hidden="true"
+        initial={{ scaleX: 0 }}
+        whileInView={{ scaleX: 1 }}
+        viewport={{ once: true, amount: 'some' }}
+        transition={{ duration: 0.9, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+        className={`pointer-events-none hidden lg:block absolute top-[52%] inset-x-0 h-[1.5px] bg-stamp/70 z-0 ${
+          isReversed ? 'origin-right' : 'origin-left'
+        }`}
+      />
+      <RegCrosshair
+        className={`pointer-events-none hidden lg:block absolute top-[calc(52%-8px)] w-4 h-4 z-0 ${
+          isReversed ? 'left-0' : 'right-0'
+        }`}
+      />
 
-      <div className={`flex-1 flex flex-col ${isOddLast ? 'lg:grid lg:grid-cols-12' : ''}`}>
-        {/* Artwork / Live Canvas preview — full color on mobile (no hover dependency), muted->color on desktop */}
+      {/* Giant vibrant crimson issue numeral overlapping the upper corner of the artwork plate */}
+      <motion.span
+        aria-hidden="true"
+        style={{ x: numeralX }}
+        whileHover={{ rotate: isReversed ? -4 : 4, scale: 1.05 }}
+        className={`pointer-events-none select-none hidden lg:block absolute top-4 z-30 font-display text-[clamp(7rem,11vw,10.5rem)] leading-[0.8] text-stamp tracking-[-0.04em] drop-shadow-[0_6px_18px_rgba(11,11,11,0.28)] transition-transform duration-300 group-hover:scale-105 ${
+          isReversed ? 'left-[48%] group-hover:-rotate-2' : 'right-[48%] group-hover:rotate-2'
+        }`}
+      >
+        {issueNum}
+      </motion.span>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center">
+        {/* EDITORIAL TYPOGRAPHY COLUMN (bullets + LIVE button only) */}
         <div
-          className={`relative overflow-hidden bg-obsidian ${
-            isOddLast
-              ? 'aspect-[16/9] border-b-2 lg:border-b-0 lg:border-r-2 border-ink lg:col-span-6 lg:aspect-auto lg:min-h-[320px]'
-              : 'aspect-[16/9] border-b-2 border-ink'
+          className={`relative z-20 flex flex-col justify-between gap-5 lg:col-span-5 ${
+            isReversed ? 'lg:order-2 lg:pl-6' : 'lg:order-1 lg:pr-6'
           }`}
         >
-          {artworkSrc ? (
-            <>
-              <img
-                src={artworkSrc}
-                alt={`${project.title} hero section`}
-                loading="lazy"
-                className="w-full h-full object-cover object-top max-lg:grayscale-0 lg:grayscale-[85%] lg:contrast-[1.06] group-hover:grayscale-0 group-hover:contrast-100 group-hover:scale-[1.03] transition-all duration-500"
-              />
-              <div className="pointer-events-none absolute inset-0 halftone-dots opacity-0 lg:opacity-15 group-hover:opacity-0 transition-opacity duration-500" />
-            </>
-          ) : (
-            <ProjectVisual id={project.id} hovered={isHovered} />
-          )}
-
-          {!artworkSrc && (
-            <div className="absolute top-3 right-3 bg-paper text-ink border-2 border-ink px-2.5 py-1 font-mono text-[9px] font-bold tracking-[0.2em] flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-stamp" />
-              LIVE TELEMETRY
-            </div>
-          )}
-        </div>
-
-        {/* Editorial Card Body */}
-        <div
-          className={`p-5 md:p-6 flex-1 flex flex-col justify-between gap-4 sm:gap-5 ${
-            isOddLast ? 'lg:col-span-6 lg:p-8' : ''
-          }`}
-        >
-          <div>
-            <div className="flex items-start justify-between gap-4 mb-2">
-              <h3 className="font-display text-3xl sm:text-4xl md:text-5xl leading-[0.88] tracking-[0.01em] uppercase group-hover:text-stamp transition-colors">
-                {project.title}
-              </h3>
-              <span className="w-11 h-11 sm:w-10 sm:h-10 shrink-0 border-2 border-ink flex items-center justify-center group-hover:bg-stamp group-hover:border-stamp group-hover:text-paper transition-colors">
-                <ArrowUpRight
-                  size={20}
-                  className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                />
-              </span>
-            </div>
-
-            <p className="font-masthead italic text-sm sm:text-base text-ink/80 mb-2.5 sm:mb-3">
-              {project.subtitle}
-            </p>
-
-            <p className="font-grotesk text-[14px] sm:text-sm leading-relaxed text-ink/85">
-              {project.summary}
-            </p>
-          </div>
-
-          {/* Metrics mini-grid */}
-          <div className="grid grid-cols-3 border-y border-ink divide-x divide-ink bg-newsprint/70">
-            {project.metrics.map((m) => (
-              <div key={m.label} className="p-2.5">
-                <div className="font-display text-base sm:text-lg md:text-xl leading-none">
-                  {m.value}
-                </div>
-                <div className="font-mono text-[8px] tracking-[0.14em] text-ash mt-1">
-                  {m.label}
-                </div>
+          {/* Top micro masthead + barcode (echoing K.F. FOCUS & magazine barcode) */}
+          <div className="flex items-start justify-between gap-4 border-b border-ink/25 pb-3">
+            <div className="font-mono text-[10px] font-bold tracking-[0.22em] text-ink/75 uppercase">
+              <div>
+                ISSUE {issueNum} // {project.year}
               </div>
-            ))}
-          </div>
-
-          {/* Stack tags & barcode */}
-          <div className="flex items-end justify-between gap-4">
-            <div className="flex flex-wrap gap-1.5">
-              {project.stack.map((tech) => (
-                <span
-                  key={tech}
-                  className="border border-ink px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em]"
-                >
-                  {tech}
-                </span>
-              ))}
+              <div className="text-stamp mt-0.5">{project.category}</div>
             </div>
             <BarcodeSVG
               seed={project.id.toUpperCase()}
-              height={20}
-              className="w-16 h-5 hidden sm:block shrink-0"
+              height={22}
+              className="w-16 h-5 text-ink/85 shrink-0"
             />
           </div>
+
+          {/* High-contrast classical serif cover headline */}
+          <div>
+            <h3 className="font-masthead font-black text-[clamp(2.4rem,4.8vw,4.1rem)] leading-[0.9] tracking-[-0.02em] uppercase text-ink group-hover:text-stamp transition-colors duration-300">
+              {project.title}
+            </h3>
+            <div className="mt-2 font-mono text-[10px] font-bold tracking-[0.24em] text-stamp uppercase">
+              CHAPTER {issueNum} : {project.role}
+            </div>
+          </div>
+
+          {/* ONLY clean, concise bullet points */}
+          <ul className="space-y-2.5 pt-1">
+            {bullets.map((point, i) => (
+              <motion.li
+                key={i}
+                initial={{ opacity: 0, x: isReversed ? 12 : -12 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, amount: 'some' }}
+                transition={{
+                  delay: 0.14 + i * 0.06,
+                  duration: 0.36,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="flex items-start gap-3 font-grotesk text-[14.5px] sm:text-[15px] leading-[1.52] text-ink/90"
+              >
+                <span
+                  aria-hidden="true"
+                  className="w-1.5 h-1.5 bg-stamp mt-2 shrink-0"
+                />
+                <span>{point}</span>
+              </motion.li>
+            ))}
+          </ul>
+
+          {/* Single crisp LIVE button */}
+          <div className="pt-2">
+            {project.liveUrl && (
+              <motion.a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noreferrer"
+                whileHover={{ x: -2, y: -2 }}
+                whileTap={{ scale: 0.96 }}
+                data-cursor="LIVE"
+                className="group/btn inline-flex items-center justify-center gap-2.5 min-h-[46px] px-7 py-2.5 bg-ink text-paper border-2 border-ink font-mono text-xs font-bold tracking-[0.2em] uppercase shadow-[5px_5px_0_#c81e1e] hover:bg-stamp hover:border-stamp hover:shadow-[5px_5px_0_#0b0b0b] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stamp focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
+              >
+                <span>LIVE</span>
+                <ArrowUpRight
+                  size={16}
+                  className="transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
+                />
+              </motion.a>
+            )}
+          </div>
+        </div>
+
+        {/* FULL-BLEED FRAMED ARTWORK PLATE */}
+        <div
+          className={`relative z-10 lg:col-span-7 ${
+            isReversed ? 'lg:order-1' : 'lg:order-2'
+          }`}
+        >
+          {/* Mobile oversized crimson issue number tucked above the plate edge */}
+          <span
+            aria-hidden="true"
+            className="lg:hidden block font-display text-6xl leading-[0.72] text-stamp/90 -mb-5 ml-2 relative z-20 select-none"
+          >
+            {issueNum}
+          </span>
+
+          <motion.a
+            href={project.liveUrl || undefined}
+            target={project.liveUrl ? '_blank' : undefined}
+            rel={project.liveUrl ? 'noreferrer' : undefined}
+            aria-label={`Open live site for ${project.title}`}
+            data-cursor="VISIT"
+            initial={{ clipPath: isReversed ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)' }}
+            whileInView={{ clipPath: 'inset(0 0% 0 0%)' }}
+            viewport={{ once: true, amount: 'some' }}
+            transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
+            className="block relative overflow-hidden border-2 border-ink bg-obsidian aspect-[16/9] shadow-[10px_10px_0_#0b0b0b] group-hover:shadow-[12px_12px_0_#c81e1e] transition-shadow duration-300"
+          >
+            <motion.div
+              style={{ y: imageY }}
+              className="w-full h-full relative"
+            >
+              {artworkSrc ? (
+                <>
+                  <img
+                    src={artworkSrc}
+                    alt={`${project.title} preview`}
+                    loading="lazy"
+                    className="w-full h-full object-cover object-top max-lg:grayscale-0 lg:grayscale-[55%] lg:contrast-[1.06] group-hover:grayscale-0 group-hover:contrast-100 group-hover:scale-[1.03] transition-all duration-500"
+                  />
+                  {/* Subtle editorial halftone film overlay clearing on hover */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 halftone-dots opacity-0 lg:opacity-15 group-hover:opacity-0 transition-opacity duration-500"
+                  />
+                </>
+              ) : (
+                <ProjectVisual id={project.id} />
+              )}
+            </motion.div>
+
+            {/* Subtle diagonal ink sheen sweep across artwork on hover */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-out bg-gradient-to-r from-transparent via-paper/25 to-transparent skew-x-[-18deg]"
+            />
+
+            {/* Minimal corner registration brackets */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-2.5 left-2.5 w-3 h-3 border-t-2 border-l-2 border-paper/80"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-2.5 right-2.5 w-3 h-3 border-b-2 border-r-2 border-stamp"
+            />
+          </motion.a>
         </div>
       </div>
     </motion.article>
   );
 };
 
-interface MobileOverlapCardProps extends CardContentProps {
-  index: number;
-  total: number;
-  progress: MotionValue<number>;
-}
-
-/**
- * Scroll-driven sticky overlap deck card (mobile & tablet < 1024px).
- * Each card sticks cleanly beneath the fixed 59px navbar and subtly scales down
- * as subsequent cards slide over it with increasing z-index depth.
- */
-const MobileOverlapCard: React.FC<MobileOverlapCardProps> = ({
-  index,
-  total,
-  progress,
-  ...cardProps
-}) => {
-  const targetScale = 1 - (total - 1 - index) * 0.045;
-  const start = total > 1 ? index / total : 0;
-  const scale = useTransform(progress, [start, 1], [1, targetScale]);
-  const dimOpacity = useTransform(
-    progress,
-    [start, Math.min(1, start + 0.35), 1],
-    [0, 0.14, total - 1 === index ? 0 : 0.24]
-  );
-
-  // Staggered top offset keeps each stacked card's black dossier header bar peeking above the next card
-  const stickyTopPx = 72 + index * 14;
-
-  return (
-    <div
-      className="sticky"
-      style={{
-        top: `${stickyTopPx}px`,
-        zIndex: 10 + index,
-      }}
-    >
-      <motion.div
-        style={{
-          scale,
-          transformOrigin: 'top center',
-        }}
-        className="relative will-change-transform"
-      >
-        <ProjectCardBody {...cardProps} />
-        {/* Subtle depth scrim darkened purely via GPU opacity as cards slide above */}
-        <motion.div
-          aria-hidden="true"
-          style={{ opacity: dimOpacity }}
-          className="pointer-events-none absolute inset-0 bg-ink"
-        />
-      </motion.div>
-    </div>
-  );
-};
-
 export const ProjectsSection: React.FC = () => {
   const [activeFilter, setActiveFilter] = useState<(typeof CATEGORIES)[number]>('ALL');
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [selected, setSelected] = useState<ProjectItem | null>(null);
-
   const sectionRef = useRef<HTMLElement | null>(null);
-  const mobileStackRef = useRef<HTMLDivElement | null>(null);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start end', 'end start'],
   });
-  const headingX = useTransform(scrollYProgress, [0, 1], ['-2%', '3%']);
-
-  // Track scroll strictly through the mobile stacked card container
-  const { scrollYProgress: mobileStackProgress } = useScroll({
-    target: mobileStackRef,
-    offset: ['start start', 'end end'],
-  });
-
-  useEffect(() => {
-    if (!selected) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelected(null);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selected]);
+  const headingX = useTransform(scrollYProgress, [0, 1], ['-1.5%', '2%']);
 
   const filtered =
     activeFilter === 'ALL'
@@ -258,47 +286,61 @@ export const ProjectsSection: React.FC = () => {
     <section
       id="projects"
       ref={sectionRef}
-      /* overflow-x-clip (NOT overflow-hidden) is required so position: sticky works cleanly on mobile */
-      className="relative bg-paper text-ink py-20 md:py-28 px-4 md:px-8 border-b-2 border-ink overflow-x-clip"
+      className="relative scroll-mt-16 md:scroll-mt-20 bg-paper text-ink py-16 md:py-24 px-4 sm:px-6 md:px-8 border-b-2 border-ink overflow-x-clip"
     >
-      <div className="max-w-[1380px] mx-auto">
-        {/* Section Masthead */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b-4 border-ink pb-6 mb-10">
+      {/* Subtle paper grain texture */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.04] mix-blend-multiply"
+        style={{
+          backgroundImage:
+            'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 220 220\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'n\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.88\' numOctaves=\'3\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23n)\'/%3E%3C/svg%3E")',
+        }}
+      />
+
+      <div className="relative z-10 max-w-[1380px] mx-auto">
+        {/* Editorial Magazine Masthead */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8">
           <div>
             <div className="font-mono text-[10px] font-bold tracking-[0.26em] text-stamp mb-2 flex items-center gap-2">
               <span className="w-2.5 h-2.5 bg-stamp" />
-              <ScrambleText text="SECTION 01 // SELECTED CASE FILES" />
+              <ScrambleText text="SECTION 01 // SELECTED CHAPTERS" />
             </div>
             <motion.div style={{ x: headingX }}>
               <PressReveal direction="mask">
-                <h2 className="font-display text-[clamp(3.2rem,8.5vw,7.4rem)] leading-[0.84] tracking-[0.01em] uppercase">
-                  PROJECT <span className="text-stroke-stamp">ARCHIVE</span>
+                <h2 className="font-masthead font-black text-[clamp(3.2rem,8.4vw,7rem)] leading-[0.84] tracking-[-0.03em] uppercase text-ink">
+                  PRO<span className="text-stamp">J</span>ECTS
                 </h2>
               </PressReveal>
             </motion.div>
           </div>
 
-          {/* Brutalist Filter Tabs (44px+ touch targets on mobile) */}
-          <div className="flex flex-wrap gap-2">
+          {/* Crisp underline filter tabs (44px+ touch targets) */}
+          <div
+            role="tablist"
+            aria-label="Filter projects"
+            className="flex flex-wrap items-center gap-2"
+          >
             {CATEGORIES.map((cat) => {
               const active = activeFilter === cat;
               return (
                 <button
                   key={cat}
                   type="button"
+                  role="tab"
+                  aria-selected={active}
                   onClick={() => setActiveFilter(cat)}
                   data-cursor="FILTER"
-                  className={`relative min-h-[44px] px-4 py-2 border-2 border-ink font-mono text-[11px] font-bold tracking-[0.16em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stamp focus-visible:ring-offset-2 focus-visible:ring-offset-paper ${
-                    active
-                      ? 'text-paper border-stamp shadow-[3px_3px_0_#0b0b0b]'
-                      : 'bg-paper text-ink hover:bg-ink hover:text-paper'
+                  className={`relative min-h-[44px] px-4 py-2 font-mono text-[11px] font-bold tracking-[0.18em] cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stamp ${
+                    active ? 'text-paper' : 'text-ink/75 hover:text-ink border border-ink/25'
                   }`}
                 >
                   {active && (
                     <motion.span
-                      layoutId="projectFilterActive"
-                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className="absolute inset-0 bg-stamp -z-0"
+                      layoutId="projCoverFilter"
+                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                      className="absolute inset-0 bg-stamp"
+                      aria-hidden="true"
                     />
                   )}
                   <span className="relative z-10">{cat}</span>
@@ -308,194 +350,21 @@ export const ProjectsSection: React.FC = () => {
           </div>
         </div>
 
-        {/* MOBILE & TABLET (< 1024px): Scroll-Driven Sticky Overlap Card Deck */}
-        <div className="lg:hidden">
-          <div className="mb-4 flex items-center justify-between font-mono text-[9px] tracking-[0.2em] text-ash uppercase">
-            <span>SCROLL TO STACK CASE FILES</span>
-            <span className="text-stamp font-bold">{filtered.length} FILES</span>
-          </div>
-          <div ref={mobileStackRef} className="relative flex flex-col gap-10 pb-8">
-            {filtered.map((project, idx) => (
-              <MobileOverlapCard
-                key={`${activeFilter}-${project.id}`}
-                project={project}
-                index={idx}
-                total={filtered.length}
-                progress={mobileStackProgress}
-                isHovered={hoveredId === project.id}
-                isOddLast={false}
-                onEnter={() => setHoveredId(project.id)}
-                onLeave={() => setHoveredId(null)}
-                onSelect={() => setSelected(project)}
-              />
-            ))}
-          </div>
-        </div>
-
-        {/* DESKTOP (>= 1024px): Broadsheet 2x2 Grid with 3D Perspective Tilt */}
-        <div className="hidden lg:grid lg:grid-cols-2 gap-8">
-          <AnimatePresence mode="popLayout">
-            {filtered.map((project, idx) => {
-              const isOddLast = filtered.length % 2 === 1 && idx === filtered.length - 1;
-              return (
-                <TiltCard
-                  key={project.id}
-                  className={`h-full ${isOddLast ? 'lg:col-span-2' : ''}`}
-                  maxTilt={isOddLast ? 2.2 : 3.8}
-                >
-                  <motion.div
-                    layout
-                    initial={{ opacity: 0, y: 28 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.96 }}
-                    transition={{ duration: 0.42, delay: idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
-                    className="h-full"
-                  >
-                    <ProjectCardBody
-                      project={project}
-                      isHovered={hoveredId === project.id}
-                      isOddLast={isOddLast}
-                      onEnter={() => setHoveredId(project.id)}
-                      onLeave={() => setHoveredId(null)}
-                      onSelect={() => setSelected(project)}
-                    />
-                  </motion.div>
-                </TiltCard>
-              );
-            })}
-          </AnimatePresence>
-        </div>
-      </div>
-
-      {/* Interactive Full Case-Study Dossier Modal */}
-      <AnimatePresence>
-        {selected && (
+        {/* Full-Width Alternating Editorial Cover Spreads */}
+        <AnimatePresence mode="wait">
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setSelected(null)}
-            className="fixed inset-0 z-[100] bg-obsidian/85 backdrop-blur-sm p-4 md:p-8 flex items-center justify-center overflow-y-auto"
+            key={activeFilter}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.24 }}
           >
-            <motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-label={selected.title}
-              initial={{ y: 40, opacity: 0, scale: 0.96 }}
-              animate={{ y: 0, opacity: 1, scale: 1 }}
-              exit={{ y: 24, opacity: 0, scale: 0.97 }}
-              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-3xl bg-paper text-ink border-4 border-ink shadow-[14px_14px_0_#f0ede6] overflow-hidden my-auto max-h-[92vh] overflow-y-auto"
-            >
-              {/* Modal top bar */}
-              <div className="sticky top-0 z-20 flex items-center justify-between bg-ink text-paper px-5 py-3 border-b-2 border-paper/20">
-                <div className="font-mono text-[11px] font-bold tracking-[0.2em]">
-                  {selected.issue} // {selected.category} // {selected.year}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelected(null)}
-                  aria-label="Close case study modal"
-                  className="min-w-[40px] min-h-[40px] flex items-center justify-center border border-paper/50 hover:bg-paper hover:text-ink transition-colors"
-                >
-                  <X size={18} />
-                </button>
-              </div>
-
-              {/* Modal hero visual */}
-              <div className="relative aspect-[16/9] bg-obsidian border-b-2 border-ink overflow-hidden">
-                {REAL_ARTWORK[selected.id] ? (
-                  <img
-                    src={REAL_ARTWORK[selected.id]}
-                    alt={`${selected.title} hero section`}
-                    className="w-full h-full object-cover object-top"
-                  />
-                ) : (
-                  <ProjectVisual id={selected.id} hovered />
-                )}
-              </div>
-
-              {/* Modal content */}
-              <div className="p-6 md:p-8 space-y-6">
-                <div>
-                  <div className="font-mono text-[10px] tracking-[0.22em] text-ash uppercase mb-1">
-                    ROLE: {selected.role}
-                  </div>
-                  <h3 className="font-display text-4xl sm:text-5xl md:text-6xl leading-[0.88] uppercase">
-                    {selected.title}
-                  </h3>
-                  <p className="font-masthead italic text-lg text-ink/80 mt-2">
-                    {selected.subtitle}
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-3 border-2 border-ink divide-x-2 divide-ink bg-newsprint">
-                  {selected.metrics.map((m, idx) => (
-                    <motion.div
-                      key={m.label}
-                      initial={{ opacity: 0, y: 12 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.1 + idx * 0.06, duration: 0.35 }}
-                      className="p-3 sm:p-4"
-                    >
-                      <div className="font-display text-xl sm:text-2xl md:text-3xl">
-                        {m.value}
-                      </div>
-                      <div className="font-mono text-[9px] tracking-[0.16em] text-ash mt-1">
-                        {m.label}
-                      </div>
-                    </motion.div>
-                  ))}
-                </div>
-
-                <div className="space-y-3">
-                  <div className="font-mono text-[10px] font-bold tracking-[0.22em] border-b border-ink pb-1">
-                    ARCHITECTURE &amp; EXECUTION BRIEF
-                  </div>
-                  <p className="font-masthead text-base leading-[1.78] text-ink/90">
-                    {selected.story}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  {selected.stack.map((tech) => (
-                    <span
-                      key={tech}
-                      className="bg-ink text-paper px-3 py-1 font-mono text-[11px] font-bold tracking-[0.1em] uppercase"
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="flex flex-wrap items-center gap-3 pt-4 border-t-2 border-ink">
-                  <a
-                    href={selected.githubUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="min-h-[44px] inline-flex items-center gap-2 border-2 border-ink bg-ink text-paper px-5 py-2.5 font-mono text-xs font-bold tracking-[0.16em] hover:bg-paper hover:text-ink transition-colors"
-                  >
-                    <Github size={15} />
-                    SOURCE REPO
-                  </a>
-                  {selected.liveUrl && (
-                    <a
-                      href={selected.liveUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="min-h-[44px] inline-flex items-center gap-2 border-2 border-ink bg-paper text-ink px-5 py-2.5 font-mono text-xs font-bold tracking-[0.16em] hover:bg-stamp hover:text-paper hover:border-stamp transition-colors"
-                    >
-                      <ExternalLink size={15} />
-                      LIVE SITE
-                    </a>
-                  )}
-                </div>
-              </div>
-            </motion.div>
+            {filtered.map((project, idx) => (
+              <MagazineCoverSpread key={project.id} project={project} index={idx} />
+            ))}
           </motion.div>
-        )}
-      </AnimatePresence>
+        </AnimatePresence>
+      </div>
     </section>
   );
 };

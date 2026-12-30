@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
+import { motion, MotionValue, useScroll, useTransform } from 'framer-motion';
 import { STACK_CATEGORIES } from '../data/portfolioData';
 import { BarcodeSVG } from './EditorialArt';
 import { PressReveal, ScrambleText } from './Reveal';
@@ -38,29 +38,42 @@ const ZineStar: React.FC<{ className?: string }> = ({ className = '' }) => (
   </svg>
 );
 
-/** Minimal SVG tape reel for the decorative cassette spotlight bar */
-const MiniReel: React.FC<{ id: string }> = ({ id }) => (
-  <svg viewBox="0 0 100 100" className="w-full h-full block" aria-hidden="true">
-    <circle cx="50" cy="50" r="36" fill="#24221f" stroke="#0b0b0a" strokeWidth="2" />
-    <g className="animate-reel" style={{ transformOrigin: '50px 50px' }}>
-      <circle cx="50" cy="50" r="21" fill="#e8e2d4" stroke="#0b0b0b" strokeWidth="2" />
-      <circle cx="50" cy="50" r="14" fill="#181715" />
-      {[0, 60, 120, 180, 240, 300].map((deg) => (
-        <rect
-          key={`${id}-${deg}`}
-          x="48"
-          y="34"
-          width="4"
-          height="7"
-          rx="0.8"
-          fill="#e8e2d4"
-          transform={`rotate(${deg} 50 50)`}
+/** Mobile-only scroll-driven sticky overlap wrapper for each tech stack card */
+const MobileOverlapStackCard: React.FC<{
+  index: number;
+  total: number;
+  progress: MotionValue<number>;
+  children: React.ReactNode;
+}> = ({ index, total, progress, children }) => {
+  const targetScale = 1 - (total - 1 - index) * 0.045;
+  const start = total > 1 ? index / total : 0;
+  const scale = useTransform(progress, [start, 1], [1, targetScale]);
+  const dimOpacity = useTransform(
+    progress,
+    [start, Math.min(1, start + 0.35), 1],
+    [0, 0.12, total - 1 === index ? 0 : 0.2]
+  );
+  const stickyTopPx = 74 + index * 16;
+
+  return (
+    <div
+      className="sticky"
+      style={{ top: `${stickyTopPx}px`, zIndex: 10 + index }}
+    >
+      <motion.div
+        style={{ scale, transformOrigin: 'top center' }}
+        className="relative will-change-transform"
+      >
+        {children}
+        <motion.div
+          aria-hidden="true"
+          style={{ opacity: dimOpacity }}
+          className="pointer-events-none absolute inset-0 bg-ink"
         />
-      ))}
-      <circle cx="50" cy="50" r="5.5" fill="#0d0d0c" />
-    </g>
-  </svg>
-);
+      </motion.div>
+    </div>
+  );
+};
 
 export const TechStackSection: React.FC = () => {
   const defaultItem = STACK_CATEGORIES[0].items[0];
@@ -73,14 +86,26 @@ export const TechStackSection: React.FC = () => {
   });
 
   const sectionRef = useRef<HTMLElement | null>(null);
+  const mobileStackRef = useRef<HTMLDivElement | null>(null);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start end', 'end start'],
   });
+  const { scrollYProgress: mobileStackProgress } = useScroll({
+    target: mobileStackRef,
+    offset: ['start start', 'end end'],
+  });
+
   const titleX = useTransform(scrollYProgress, [0, 1], ['0.8%', '-1.2%']);
+  const checkerY = useTransform(scrollYProgress, [0, 1], [28, -32]);
+  const mountainY = useTransform(scrollYProgress, [0, 1], [-18, 28]);
+  // Desktop staggered card scroll depth
+  const col0Y = useTransform(scrollYProgress, [0, 0.5, 1], [36, 0, -24]);
+  const col1Y = useTransform(scrollYProgress, [0, 0.5, 1], [12, 0, 16]);
+  const col2Y = useTransform(scrollYProgress, [0, 0.5, 1], [48, 0, -32]);
+  const desktopCardYs = [col0Y, col1Y, col2Y];
 
   const totalTools = STACK_CATEGORIES.reduce((acc, c) => acc + c.items.length, 0);
-  const activeSegments = Math.round((selected.level / 100) * 10);
 
   return (
     <section
@@ -99,14 +124,16 @@ export const TechStackSection: React.FC = () => {
       />
 
       {/* Subtle decorative checkerboard patch tucked along left edge */}
-      <div
+      <motion.div
         aria-hidden="true"
+        style={{ y: checkerY }}
         className="pointer-events-none hidden lg:block absolute left-0 bottom-20 w-24 h-44 zine-checker opacity-[0.75]"
       />
 
       {/* Subtle halftone mountain collage scrap peeking clear of header text */}
-      <div
+      <motion.div
         aria-hidden="true"
+        style={{ y: mountainY }}
         className="pointer-events-none hidden lg:block absolute right-[13%] top-[148px] w-28 h-[72px] bg-[#cfc7b8] border border-ink/20 rotate-6 overflow-hidden opacity-70"
       >
         <svg viewBox="0 0 180 120" className="w-full h-full block" preserveAspectRatio="xMidYMid slice">
@@ -115,7 +142,7 @@ export const TechStackSection: React.FC = () => {
           <polygon points="55,42 74,78 44,82" fill="#efeae0" opacity="0.55" />
         </svg>
         <div className="absolute inset-0 halftone-dots opacity-40" />
-      </div>
+      </motion.div>
 
       {/* Subtle curving analog wire sweeping cleanly below header */}
       <svg
@@ -178,12 +205,93 @@ export const TechStackSection: React.FC = () => {
           </p>
         </div>
 
-        {/* ALL 3 SKILL CATEGORIES VISIBLE IMMEDIATELY (ZERO HIDDEN TABS!) */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-7 lg:gap-6 items-stretch">
+        {/* MOBILE & TABLET (< 1024px): Scroll-Driven Sticky Overlap Card Deck */}
+        <div className="lg:hidden">
+          <div className="mb-4 flex items-center justify-between font-mono text-[9px] tracking-[0.2em] text-ash uppercase">
+            <span>SCROLL TO STACK SKILLS</span>
+            <span className="text-stamp font-bold">{STACK_CATEGORIES.length} CARDS</span>
+          </div>
+          <div ref={mobileStackRef} className="relative flex flex-col gap-10 pb-8">
+            {STACK_CATEGORIES.map((cat, catIdx) => {
+              const style = CARD_STYLES[catIdx] ?? CARD_STYLES[0];
+              return (
+                <MobileOverlapStackCard
+                  key={`mobile-${cat.code}`}
+                  index={catIdx}
+                  total={STACK_CATEGORIES.length}
+                  progress={mobileStackProgress}
+                >
+                  <div className="relative flex flex-col">
+                    <span
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute z-20 bg-[#dcd2bc] border border-ink/25 px-3 py-1 torn-tape font-mono text-[8.5px] font-bold tracking-[0.18em] text-ink uppercase shadow-[2px_3px_0_rgba(11,11,11,0.14)] ${style.tapePos}`}
+                    >
+                      {style.tapeLabel}
+                    </span>
+
+                    <div className="relative flex flex-col flex-1 drop-shadow-[6px_7px_0_rgba(11,11,11,0.88)]">
+                      <div className={`flex flex-col flex-1 overflow-hidden ${style.surface}`}>
+                        <div className={`px-5 pt-6 pb-3.5 border-b-2 border-ink ${style.headerBg}`}>
+                          <div className="flex items-baseline justify-between gap-2">
+                            <h3 className="font-display text-2xl leading-none tracking-[0.02em] uppercase">
+                              {cat.name}
+                            </h3>
+                            <span className="font-mono text-[9px] tracking-[0.16em] opacity-80 shrink-0">
+                              {cat.items.length} SKILLS
+                            </span>
+                          </div>
+                          <p className="font-grotesk text-xs leading-snug opacity-80 mt-1.5">
+                            {cat.description}
+                          </p>
+                        </div>
+
+                        <ul className="flex-1 divide-y divide-dashed divide-ink/25 px-4 py-1.5">
+                          {cat.items.map((tech) => (
+                            <li key={tech.name} className="py-2.5">
+                              <div className="flex items-baseline justify-between gap-3">
+                                <span className="font-display text-lg leading-none uppercase tracking-[0.01em] text-ink">
+                                  {tech.name}
+                                </span>
+                                <span className="font-mono text-[10px] font-bold tabular-nums shrink-0 text-ink/70">
+                                  {tech.level}%
+                                </span>
+                              </div>
+                              <div className="mt-1.5 h-[4px] w-full bg-ink/[0.12] overflow-hidden">
+                                <motion.div
+                                  initial={{ scaleX: 0 }}
+                                  whileInView={{ scaleX: 1 }}
+                                  viewport={{ once: true, amount: 'some' }}
+                                  transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                                  className="h-full origin-left bg-ink"
+                                  style={{ width: `${tech.level}%` }}
+                                />
+                              </div>
+                              <p className="mt-1 font-grotesk text-[11px] leading-snug text-ink/70">
+                                {tech.note}
+                              </p>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </MobileOverlapStackCard>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* DESKTOP (>= 1024px): 3-Column Grid with Scroll-Driven Depth Parallax */}
+        <div className="hidden lg:grid lg:grid-cols-3 gap-6 items-stretch">
           {STACK_CATEGORIES.map((cat, catIdx) => {
             const style = CARD_STYLES[catIdx] ?? CARD_STYLES[0];
             return (
-              <PressReveal key={cat.code} delay={catIdx * 0.08} className="relative flex flex-col">
+              <motion.div
+                key={cat.code}
+                style={{ y: desktopCardYs[catIdx] }}
+                className="relative flex flex-col"
+              >
+              <PressReveal delay={catIdx * 0.08} className="relative flex flex-col flex-1">
                 {/* Torn masking-tape index sticker floating on top edge */}
                 <span
                   aria-hidden="true"
@@ -273,7 +381,7 @@ export const TechStackSection: React.FC = () => {
                               </div>
 
                               {/* Animated Scroll-Filled Proficiency Meter */}
-                              <div className="mt-1.5 h-[4px] w-full bg-ink/12 overflow-hidden">
+                              <div className="mt-1.5 h-[4px] w-full bg-ink/[0.12] overflow-hidden">
                                 <motion.div
                                   initial={{ scaleX: 0 }}
                                   whileInView={{ scaleX: 1 }}
@@ -302,87 +410,13 @@ export const TechStackSection: React.FC = () => {
                   </div>
                 </div>
               </PressReveal>
+              </motion.div>
             );
           })}
         </div>
 
-        {/* BOTTOM ANALOG CASSETTE SPOTLIGHT BAR — Ties Zine Theme Together Without Confusing Controls */}
-        <div className="mt-10 md:mt-12 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-6">
-          {/* Vintage Mini Cassette Deck Displaying the Selected Skill */}
-          <div className="relative flex-1 bg-gradient-to-br from-[#1f1d1b] via-[#141312] to-[#0b0b0a] text-[#efeae0] border-2 border-[#0a0a09] rounded-[10px] px-4 sm:px-6 py-4 shadow-[7px_8px_0_rgba(11,11,11,0.2)] flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
-            {/* Corner screws */}
-            <span aria-hidden="true" className="hidden sm:block absolute top-2 left-2 w-1.5 h-1.5 rounded-full bg-[#3a3630]" />
-            <span aria-hidden="true" className="hidden sm:block absolute bottom-2 left-2 w-1.5 h-1.5 rounded-full bg-[#3a3630]" />
-            <span aria-hidden="true" className="hidden sm:block absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-[#3a3630]" />
-            <span aria-hidden="true" className="hidden sm:block absolute bottom-2 right-2 w-1.5 h-1.5 rounded-full bg-[#3a3630]" />
-
-            {/* Dual spinning mini tape reels */}
-            <div className="flex items-center gap-3 shrink-0 bg-[#0d0c0b] border border-[#3a3630] rounded-[4px] px-3 py-2">
-              <div className="w-10 h-10 sm:w-11 sm:h-11">
-                <MiniReel id="spot-left" />
-              </div>
-              <div className="w-10 h-10 sm:w-11 sm:h-11">
-                <MiniReel id="spot-right" />
-              </div>
-            </div>
-
-            {/* Selected Skill Details */}
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 font-mono text-[9px] tracking-[0.2em] text-[#d5cfc2]/75 uppercase">
-                <span className="w-2 h-2 rounded-full bg-stamp shadow-[0_0_8px_rgba(200,30,30,0.9)] animate-pulse" />
-                <span>SELECTED SKILL</span>
-                <span className="text-[#d5cfc2]/35">&middot;</span>
-                <span>{selected.category}</span>
-              </div>
-
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={selected.name}
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.16 }}
-                  className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1"
-                >
-                  <span className="font-script text-2xl sm:text-3xl leading-none text-[#f4efe4]">
-                    {selected.name}
-                  </span>
-                  <span className="font-grotesk text-xs sm:text-sm text-[#d5cfc2]/80">
-                    {selected.note}
-                  </span>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-
-            {/* Proficiency VU Meter Readout */}
-            <div className="sm:text-right shrink-0 w-full sm:w-auto flex sm:flex-col items-center sm:items-end justify-between gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#2e2b27]">
-              <span className="font-mono text-[9px] tracking-[0.2em] text-[#d5cfc2]/70 uppercase">
-                PROFICIENCY
-              </span>
-              <div className="flex items-center gap-2.5">
-                <span className="flex items-center gap-[2px]" aria-hidden="true">
-                  {Array.from({ length: 10 }).map((_, i) => (
-                    <span
-                      key={i}
-                      className={`w-[4px] h-3 transition-colors ${
-                        i < activeSegments
-                          ? i >= 8
-                            ? 'bg-stamp'
-                            : 'bg-[#efeae0]'
-                          : 'bg-[#312e2a]'
-                      }`}
-                    />
-                  ))}
-                </span>
-                <span className="font-display text-2xl leading-none text-[#f4efe4] tabular-nums">
-                  {selected.level}%
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Zine Sign-off Scraps: Barcode + Torn Sticker + Circled Note */}
-          <div className="flex items-center justify-between sm:justify-end gap-5 shrink-0 px-1">
+        {/* Zine Sign-off Scraps: Barcode + Torn Sticker + Circled Note */}
+        <div className="mt-10 md:mt-12 flex items-center justify-end gap-5 px-1">
             <div className="flex items-center gap-2 shrink-0">
               <BarcodeSVG seed="STACK-FREQ-SD26" height={56} className="w-8 h-14 text-ink block" />
               <span className="font-mono text-[8px] tracking-[0.22em] text-ink/70 uppercase vertical-rl rotate-180">
@@ -405,7 +439,6 @@ export const TechStackSection: React.FC = () => {
                 last 2026
               </span>
             </div>
-          </div>
         </div>
       </div>
     </section>

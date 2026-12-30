@@ -52,17 +52,17 @@ export const DEVELOPER = {
   phone: '+91 7972112460',
   phoneHref: 'tel:+917972112460',
   github: 'https://github.com/shrikan1',
-  linkedin: 'https://linkedin.com/in/shrikantdhotre',
+  linkedin: 'https://www.linkedin.com/in/shrikant-dhotre-a92411356/',
   availability: 'SEEKING FULL STACK DEVELOPER INTERNSHIP',
 };
 
 export const HERO_MANIFESTO_LINES = [
-  'FINAL-YEAR B.TECH\n(CGPA 9.12/10) SHIPPING\nREAL PRODUCTION CODE.',
-  'REACT.JS, NODE.JS,\nPOSTGRESQL & GIT\nEND TO END.',
-  'MIGRATING SCHEMAS.\nTESTING 88 APIS.\nZERO LINT ERRORS.',
-  'COMPLEXITY IS EASY.\nSIMPLICITY TAKES\nDISCIPLINE.',
-  'SHIP FAST.\nDEBUG SYSTEMATICALLY.\nDEPLOY ON LINUX VPS.',
-  'SEEKING A FULL STACK\nDEVELOPER INTERNSHIP\n// 2026–2027.',
+  'FINAL-YEAR ECE\nSTUDENT DRIVEN BY\nSOFTWARE & WEB CRAFT.',
+  'I TURN IDEAS INTO\nSCALABLE, INTUITIVE\nWEB APPLICATIONS.',
+  'SPECIALIZED IN\nFULL-STACK SYSTEMS\nFROM UI TO DATABASE.',
+  'REACT, NEXT.JS,\nNODE.JS & POSTGRESQL\nBUILT TO PERFORM.',
+  'ALWAYS LEARNING.\nALWAYS REFINING.\nALWAYS SHIPPING.',
+  'OPEN FOR SOFTWARE\nDEV OPPORTUNITIES\n// 2026–2027.',
 ];
 
 export const PROJECTS: ProjectItem[] = [
@@ -213,8 +213,6 @@ export const EDUCATION_TIMELINE: EducationEntry[] = [
     score: '~100 USERS',
     highlights: [
       'Developed and maintained a live learning platform serving approximately 100 users, supporting 5–6 courses and daily updates to 1–2 quizzes.',
-      'Migrated Supabase to Neon PostgreSQL, validating 40 table schemas during migration rehearsal and resolving authentication, database, and storage dependencies.',
-      'Reduced ESLint errors from 757 to 0 and warnings from 167 to 41 through TypeScript refactoring and systematic debugging.',
       'Managed production deployment on a Linux VPS with Nginx, SSL/HTTPS, and server troubleshooting.',
     ],
   },

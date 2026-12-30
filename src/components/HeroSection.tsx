@@ -23,8 +23,9 @@ export const HeroSection: React.FC = () => {
   const lettersY = useTransform(scrollYProgress, [0, 1], ['0%', '-10%']);
   const lettersScale = useTransform(scrollYProgress, [0, 1], [1, 1.04]);
   const portraitY = useTransform(scrollYProgress, [0, 1], ['0%', '10%']);
-  const portraitScale = useTransform(scrollYProgress, [0, 1], [1, 1.05]);
-  const rightColY = useTransform(scrollYProgress, [0, 1], ['0%', '-12%']);
+  const portraitScale = useTransform(scrollYProgress, [0, 1], [1, 1.06]);
+  const rightColY = useTransform(scrollYProgress, [0, 1], ['0%', '-14%']);
+  const rightColOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.15]);
   const hatchY = useTransform(scrollYProgress, [0, 1], ['0%', '22%']);
 
   // Subtle interactive mouse-reactive depth parallax (opposite directions for crisp poster layers)
@@ -64,8 +65,151 @@ export const HeroSection: React.FC = () => {
         }}
       />
 
-      {/* Exact Poster Frame — identical proportions on BOTH desktop AND mobile */}
-      <div className="relative w-full h-full max-w-[1440px] mx-auto overflow-hidden">
+      {/* ================================================================
+          MOBILE & TABLET HERO (< md) — Exact vertical poster theme,
+          using cleaner thinner-stroke Bebas Neue + open counters so
+          SHRIKANT & DHOTRE stay crisp and easy to read on phones
+          ================================================================ */}
+      <div className="relative md:hidden w-full h-full overflow-hidden">
+        {/* TOP-RIGHT DIAGONAL HATCH CORNER BLOCK */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 0.78 }}
+          transition={{ duration: 0.6, delay: 0.35 }}
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 right-[5%] w-[12%] h-[9%] z-20 border-b-2 border-[#c81e1e]"
+          style={{
+            backgroundImage:
+              'repeating-linear-gradient(-45deg, #0b0b0b 0px, #0b0b0b 1.2px, transparent 1.2px, transparent 6px)',
+          }}
+        />
+
+        {/* LAYER 1: STACKED VERTICAL POSTER WORDS — thinner, open-counter Bebas Neue for clear mobile reading */}
+        <motion.div
+          initial={{ opacity: 0, clipPath: 'inset(0 0 100% 0)' }}
+          animate={{ opacity: 1, clipPath: 'inset(0 0 0% 0)' }}
+          transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+          className="pointer-events-none absolute left-[2.5%] top-[2%] bottom-[2%] w-[56%] flex flex-col justify-between z-0"
+        >
+          {/* Upper word: SHRIKANT — crisp tall Bebas Neue with thin readable strokes */}
+          <div className="w-full h-[46%] flex items-center">
+            <svg
+              viewBox="0 0 220 200"
+              preserveAspectRatio="none"
+              className="w-full h-full block"
+              role="img"
+              aria-label={DEVELOPER.firstName}
+            >
+              <text
+                x="0"
+                y="188"
+                textLength="220"
+                lengthAdjust="spacingAndGlyphs"
+                fill="#0b0b0b"
+                fontFamily="Bebas Neue, Big Shoulders Display, sans-serif"
+                fontSize="248"
+                fontWeight="400"
+                letterSpacing="4"
+              >
+                {DEVELOPER.firstName}
+              </text>
+            </svg>
+          </div>
+
+          {/* Lower word: DHOTRE — crisp tall Bebas Neue with clean gap below SHRIKANT */}
+          <div className="w-full h-[46%] flex items-center">
+            <svg
+              viewBox="0 0 220 200"
+              preserveAspectRatio="none"
+              className="w-full h-full block"
+              role="img"
+              aria-label={DEVELOPER.lastName}
+            >
+              <text
+                x="0"
+                y="188"
+                textLength="220"
+                lengthAdjust="spacingAndGlyphs"
+                fill="#0b0b0b"
+                fontFamily="Bebas Neue, Big Shoulders Display, sans-serif"
+                fontSize="248"
+                fontWeight="400"
+                letterSpacing="6"
+              >
+                {DEVELOPER.lastName}
+              </text>
+            </svg>
+          </div>
+        </motion.div>
+
+        {/* Subtle organic ink flecks near bottom-right beside portrait */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-0 right-[6%] w-[38%] h-[22%] opacity-25 z-10"
+          style={{
+            backgroundImage:
+              'radial-gradient(#0b0b0b 1.1px, transparent 1.1px), radial-gradient(#0b0b0b 0.7px, transparent 0.7px), radial-gradient(#0b0b0b 1.6px, transparent 1.6px)',
+            backgroundSize: '23px 19px, 13px 17px, 41px 37px',
+            backgroundPosition: '0 0, 7px 11px, 19px 5px',
+          }}
+        />
+
+        {/* LAYER 2: TRANSPARENT CUTOUT PORTRAIT — FRONT & CENTER */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.9, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+          className="pointer-events-none absolute bottom-0 left-[-4%] w-[90%] max-w-[400px] max-h-[54%] z-30 flex items-end"
+        >
+          <img
+            src="/assets/hero-portrait-cutout.png"
+            alt="Shrikant Dhotre portrait"
+            className="w-full h-auto max-w-full object-contain object-bottom block select-none"
+          />
+        </motion.div>
+
+        {/* LAYER 3: RIGHT-HAND VERTICAL INTRO COLUMN (clean & clearly legible!) */}
+        <motion.aside
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.38, duration: 0.7 }}
+          className="absolute right-[2.5%] top-[10%] bottom-[42%] w-[38.5%] z-40 flex flex-col items-center justify-center text-center"
+        >
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{ repeat: Infinity, duration: 28, ease: 'linear' }}
+            className="mb-1.5 shrink-0"
+          >
+            <PosterCrosshair className="w-4 h-4" />
+          </motion.div>
+
+          <h2
+            className="font-normal uppercase text-[#0b0b0b] leading-none whitespace-nowrap pb-1 border-b border-[#c81e1e] mb-2 text-[15px]"
+            style={{
+              fontFamily: '"Bebas Neue", "Anton", sans-serif',
+              letterSpacing: '0.12em',
+            }}
+          >
+            {DEVELOPER.name}
+          </h2>
+
+          <div className="w-full space-y-2">
+            {HERO_MANIFESTO_LINES.map((block, idx) => (
+              <div key={idx} className="flex flex-col items-center">
+                <span className="w-2.5 h-[1.5px] bg-[#c81e1e]/85 mb-1" />
+                <p className="font-grotesk uppercase text-[#111111]/90 font-semibold whitespace-pre-line text-[8.2px] leading-[1.34] tracking-[0.03em]">
+                  {block}
+                </p>
+              </div>
+            ))}
+          </div>
+        </motion.aside>
+      </div>
+
+      {/* ================================================================
+          DESKTOP POSTER FRAME (>= md) — Original ultra-tall Anton poster
+          ================================================================ */}
+      <div className="hidden md:block relative w-full h-full max-w-[1440px] mx-auto overflow-hidden">
         {/* TOP-RIGHT DIAGONAL HATCH CORNER BLOCK (flush top edge with crisp red edge accent) */}
         <motion.div
           initial={{ opacity: 0 }}
@@ -87,10 +231,10 @@ export const HeroSection: React.FC = () => {
           initial={{ opacity: 0, clipPath: 'inset(0 0 100% 0)' }}
           animate={{ opacity: 1, clipPath: 'inset(0 0 0% 0)' }}
           transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-          className="pointer-events-none absolute left-[2.5%] sm:left-[3%] top-[1.5%] bottom-[1.5%] md:top-[2.5%] md:bottom-[2.5%] w-[66%] md:w-[63%] flex flex-col justify-between z-0"
+          className="pointer-events-none absolute left-[2.5%] sm:left-[3%] top-[1.5%] bottom-[1.5%] md:top-[2.5%] md:bottom-[2.5%] w-[53%] sm:w-[63%] flex flex-col justify-between z-0"
         >
           {/* Upper word: SHRIKANT */}
-          <div className="w-full h-[48.5%] md:h-[47.5%]">
+          <div className="w-full h-[46%] md:h-[47.5%]">
             <svg
               viewBox="0 0 100 100"
               preserveAspectRatio="none"
@@ -114,7 +258,7 @@ export const HeroSection: React.FC = () => {
           </div>
 
           {/* Lower word: DHOTRE */}
-          <div className="w-full h-[48%] md:h-[47%]">
+          <div className="w-full h-[45.5%] md:h-[47%]">
             <svg
               viewBox="0 0 100 100"
               preserveAspectRatio="none"
@@ -167,32 +311,31 @@ export const HeroSection: React.FC = () => {
 
         {/* LAYER 3: RIGHT-HAND VERTICAL MANIFESTO COLUMN (identical proportions & clear on both desktop & mobile!) */}
         <motion.aside
-          style={{ x: colShiftX, y: rightColY }}
+          style={{ x: colShiftX, y: rightColY, opacity: rightColOpacity }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.38, duration: 0.7 }}
-          className="absolute right-[2.5%] sm:right-[4%] md:right-[5%] top-[11%] bottom-[42%] sm:top-[20%] sm:bottom-[12%] w-[28%] sm:w-[26%] md:w-[24%] z-40 flex flex-col items-center justify-center text-center"
+          className="absolute right-[2.5%] sm:right-[4%] md:right-[5%] top-[10%] bottom-[38%] sm:top-[20%] sm:bottom-[12%] w-[41.5%] sm:w-[29%] md:w-[24%] z-40 flex flex-col items-center justify-center text-center"
         >
           <motion.div
             animate={{ rotate: 360 }}
             transition={{ repeat: Infinity, duration: 28, ease: 'linear' }}
-            className="mb-2 sm:mb-3 shrink-0"
+            className="mb-1.5 sm:mb-3 shrink-0"
           >
             <PosterCrosshair className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6" />
           </motion.div>
 
           <h2
-            className="font-bold uppercase text-[#0b0b0b] leading-none whitespace-nowrap pb-1.5 border-b border-[#c81e1e] mb-3 sm:mb-4"
+            className="font-bold uppercase text-[#0b0b0b] leading-none whitespace-nowrap pb-1.5 border-b border-[#c81e1e] mb-2 sm:mb-4 text-[13.5px] sm:text-[clamp(0.75rem,1.65vw,1.2rem)]"
             style={{
               fontFamily: '"Anton", "Impact", sans-serif',
-              fontSize: 'clamp(0.58rem, 1.65vw, 1.2rem)',
-              letterSpacing: '0.16em',
+              letterSpacing: '0.13em',
             }}
           >
             {DEVELOPER.name}
           </h2>
 
-          <div className="w-full space-y-1.5 sm:space-y-3 md:space-y-4">
+          <div className="w-full space-y-2 sm:space-y-3 md:space-y-4">
             {HERO_MANIFESTO_LINES.map((block, idx) => (
               <motion.div
                 key={idx}
@@ -205,15 +348,9 @@ export const HeroSection: React.FC = () => {
                   initial={{ scaleX: 0 }}
                   animate={{ scaleX: 1 }}
                   transition={{ delay: 0.5 + idx * 0.08, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                  className="origin-center w-2.5 sm:w-3 h-[1.5px] bg-[#c81e1e]/85 mb-1.5 sm:mb-2.5"
+                  className="origin-center w-2.5 sm:w-3 h-[1.5px] bg-[#c81e1e]/85 mb-1 sm:mb-2.5"
                 />
-                <p
-                  className="font-grotesk uppercase text-[#111111]/88 font-semibold whitespace-pre-line leading-[1.42] sm:leading-[1.55]"
-                  style={{
-                    fontSize: 'clamp(5.2px, 0.74vw, 9.2px)',
-                    letterSpacing: '0.09em',
-                  }}
-                >
+                <p className="font-grotesk uppercase text-[#111111]/90 font-semibold whitespace-pre-line text-[8.5px] leading-[1.35] tracking-[0.04em] sm:text-[clamp(6.8px,0.78vw,9.6px)] sm:leading-[1.55] sm:tracking-[0.09em]">
                   {block}
                 </p>
               </motion.div>

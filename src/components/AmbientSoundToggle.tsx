@@ -12,12 +12,13 @@ class DarkLoFiEngine {
   private masterGain: GainNode | null = null;
   private noiseSource: AudioBufferSourceNode | null = null;
   private timerId: number | null = null;
+  private suspendTimerId: number | null = null;
   private step = 0;
   private isPlaying = false;
 
   // 78 BPM (each 16th note ≈ 192ms, subtle swing on odd 8ths)
   private readonly bpm = 78;
-  private readonly targetGain = 0.24;
+  private readonly targetGain = 0.62;
 
   // Moody 4-bar minor jazz progression (Hz): Cm9 -> Fm9 -> Abmaj7 -> G7#5
   private readonly chords: number[][] = [
@@ -36,11 +37,11 @@ class DarkLoFiEngine {
       this.masterGain = this.ctx.createGain();
       this.masterGain.gain.value = 0.0001;
 
-      // Global warm analog low-pass filter (tames harsh highs for tape warmth)
+      // Global warm analog low-pass filter (tames harsh highs without muting hats/snare)
       const tapeFilter = this.ctx.createBiquadFilter();
       tapeFilter.type = 'lowpass';
-      tapeFilter.frequency.value = 2100;
-      tapeFilter.Q.value = 0.65;
+      tapeFilter.frequency.value = 5200;
+      tapeFilter.Q.value = 0.55;
 
       // Gentle master compression for glued lo-fi bounce
       const comp = this.ctx.createDynamicsCompressor();
@@ -88,7 +89,7 @@ class DarkLoFiEngine {
     lp.frequency.value = 3400;
 
     const crackleGain = ctx.createGain();
-    crackleGain.gain.value = 0.18;
+    crackleGain.gain.value = 0.12;
 
     src.connect(hp);
     hp.connect(lp);
@@ -102,11 +103,11 @@ class DarkLoFiEngine {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(118, time);
-    osc.frequency.exponentialRampToValueAtTime(40, time + 0.14);
+    osc.frequency.setValueAtTime(165, time);
+    osc.frequency.exponentialRampToValueAtTime(46, time + 0.14);
 
     gain.gain.setValueAtTime(0.0001, time);
-    gain.gain.linearRampToValueAtTime(0.85, time + 0.006);
+    gain.gain.linearRampToValueAtTime(0.95, time + 0.006);
     gain.gain.exponentialRampToValueAtTime(0.001, time + 0.34);
 
     osc.connect(gain);
@@ -121,7 +122,7 @@ class DarkLoFiEngine {
     const buf = ctx.createBuffer(1, len, ctx.sampleRate);
     const d = buf.getChannelData(0);
     for (let i = 0; i < len; i++) {
-      d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.045));
+      d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.048));
     }
 
     const noise = ctx.createBufferSource();
@@ -129,11 +130,11 @@ class DarkLoFiEngine {
 
     const bp = ctx.createBiquadFilter();
     bp.type = 'bandpass';
-    bp.frequency.value = 1150;
-    bp.Q.value = 0.8;
+    bp.frequency.value = 1400;
+    bp.Q.value = 0.75;
 
     const g = ctx.createGain();
-    g.gain.setValueAtTime(0.28, time);
+    g.gain.setValueAtTime(0.42, time);
     g.gain.exponentialRampToValueAtTime(0.001, time + 0.16);
 
     noise.connect(bp);
@@ -145,9 +146,9 @@ class DarkLoFiEngine {
     const body = ctx.createOscillator();
     const bg = ctx.createGain();
     body.type = 'triangle';
-    body.frequency.setValueAtTime(185, time);
-    body.frequency.exponentialRampToValueAtTime(92, time + 0.07);
-    bg.gain.setValueAtTime(0.2, time);
+    body.frequency.setValueAtTime(210, time);
+    body.frequency.exponentialRampToValueAtTime(98, time + 0.07);
+    bg.gain.setValueAtTime(0.28, time);
     bg.gain.exponentialRampToValueAtTime(0.001, time + 0.08);
     body.connect(bg);
     bg.connect(dest);
@@ -168,10 +169,10 @@ class DarkLoFiEngine {
 
     const hp = ctx.createBiquadFilter();
     hp.type = 'highpass';
-    hp.frequency.value = 4200;
+    hp.frequency.value = 3400;
 
     const g = ctx.createGain();
-    g.gain.setValueAtTime(accent ? 0.09 : 0.048, time);
+    g.gain.setValueAtTime(accent ? 0.15 : 0.09, time);
     g.gain.exponentialRampToValueAtTime(0.001, time + 0.045);
 
     src.connect(hp);
@@ -186,17 +187,17 @@ class DarkLoFiEngine {
       osc.type = idx % 2 === 0 ? 'triangle' : 'sine';
 
       // Tiny tape detune wobble for nostalgic analog feel
-      const wobble = (Math.random() - 0.5) * 1.6;
+      const wobble = (Math.random() - 0.5) * 1.4;
       osc.frequency.setValueAtTime(freq + wobble, time);
 
       const filter = ctx.createBiquadFilter();
       filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(980, time);
-      filter.frequency.exponentialRampToValueAtTime(420, time + durationSec);
+      filter.frequency.setValueAtTime(1600, time);
+      filter.frequency.exponentialRampToValueAtTime(680, time + durationSec);
 
       const g = ctx.createGain();
       g.gain.setValueAtTime(0.0001, time);
-      g.gain.linearRampToValueAtTime(0.075, time + 0.09 + idx * 0.018);
+      g.gain.linearRampToValueAtTime(0.13, time + 0.06 + idx * 0.016);
       g.gain.exponentialRampToValueAtTime(0.0008, time + durationSec);
 
       osc.connect(filter);
@@ -209,19 +210,39 @@ class DarkLoFiEngine {
   }
 
   private playBass(ctx: AudioContext, dest: AudioNode, time: number, freq: number, durationSec: number) {
-    const osc = ctx.createOscillator();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(freq, time);
+    // Sub fundamental + warm octave harmonic so bass stays audible on laptop & phone speakers
+    const sub = ctx.createOscillator();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(freq, time);
 
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0.0001, time);
-    g.gain.linearRampToValueAtTime(0.32, time + 0.025);
-    g.gain.exponentialRampToValueAtTime(0.001, time + durationSec);
+    const upper = ctx.createOscillator();
+    upper.type = 'triangle';
+    upper.frequency.setValueAtTime(freq * 2, time);
 
-    osc.connect(g);
-    g.connect(dest);
-    osc.start(time);
-    osc.stop(time + durationSec + 0.05);
+    const upperFilter = ctx.createBiquadFilter();
+    upperFilter.type = 'lowpass';
+    upperFilter.frequency.value = 340;
+
+    const gSub = ctx.createGain();
+    gSub.gain.setValueAtTime(0.0001, time);
+    gSub.gain.linearRampToValueAtTime(0.42, time + 0.02);
+    gSub.gain.exponentialRampToValueAtTime(0.001, time + durationSec);
+
+    const gUp = ctx.createGain();
+    gUp.gain.setValueAtTime(0.0001, time);
+    gUp.gain.linearRampToValueAtTime(0.24, time + 0.025);
+    gUp.gain.exponentialRampToValueAtTime(0.001, time + durationSec);
+
+    sub.connect(gSub);
+    gSub.connect(dest);
+    upper.connect(upperFilter);
+    upperFilter.connect(gUp);
+    gUp.connect(dest);
+
+    sub.start(time);
+    upper.start(time);
+    sub.stop(time + durationSec + 0.05);
+    upper.stop(time + durationSec + 0.05);
   }
 
   private tick() {
@@ -237,49 +258,68 @@ class DarkLoFiEngine {
     const t = ctx.currentTime + 0.03 + swing;
 
     // Chord + warm sub-bass at bar start (and gentle re-trigger on beat 3.5)
-    if (barStep === 0) {
-      this.playChord(ctx, dest, t, this.chords[barIndex], sixteenth * 15.5);
-      this.playBass(ctx, dest, t, this.bassRoots[barIndex], sixteenth * 7.5);
-    }
-    if (barStep === 10) {
-      this.playBass(ctx, dest, t, this.bassRoots[barIndex], sixteenth * 5);
+    try {
+      if (barStep === 0) {
+        this.playChord(ctx, dest, t, this.chords[barIndex], sixteenth * 15.5);
+        this.playBass(ctx, dest, t, this.bassRoots[barIndex], sixteenth * 7.5);
+      }
+      if (barStep === 10) {
+        this.playBass(ctx, dest, t, this.bassRoots[barIndex], sixteenth * 5);
+      }
+    } catch {
+      // ignore scheduling glitch on throttled tabs
     }
 
     // Swung boom-bap drum pattern
-    if (barStep === 0 || barStep === 7 || barStep === 10) {
-      this.playKick(ctx, dest, t);
-    }
-    if (barStep === 4 || barStep === 12) {
-      this.playSnare(ctx, dest, t);
-    }
-    if (barStep % 2 === 0) {
-      this.playHat(ctx, dest, t, barStep % 4 === 0);
-    } else if (barStep === 15) {
-      this.playHat(ctx, dest, t, false);
+    try {
+      if (barStep === 0 || barStep === 7 || barStep === 10) {
+        this.playKick(ctx, dest, t);
+      }
+      if (barStep === 4 || barStep === 12) {
+        this.playSnare(ctx, dest, t);
+      }
+      if (barStep % 2 === 0) {
+        this.playHat(ctx, dest, t, barStep % 4 === 0);
+      } else if (barStep === 15) {
+        this.playHat(ctx, dest, t, false);
+      }
+    } catch {
+      // ignore scheduling glitch on throttled background tabs
     }
 
     this.step++;
     this.timerId = window.setTimeout(() => this.tick(), sixteenth * 1000);
   }
 
-  async start() {
-    const ctx = this.initContext();
-    if (ctx.state === 'suspended') {
-      await ctx.resume();
-    }
-    if (this.isPlaying) return;
-    this.isPlaying = true;
-    this.step = 0;
+  start(): boolean {
+    try {
+      if (this.suspendTimerId !== null) {
+        window.clearTimeout(this.suspendTimerId);
+        this.suspendTimerId = null;
+      }
+      const ctx = this.initContext();
+      // Resume synchronously inside the user gesture so Chrome/Safari unlock audio immediately
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      if (this.isPlaying) return true;
+      this.isPlaying = true;
+      this.step = 0;
 
-    if (this.masterGain) {
-      const now = ctx.currentTime;
-      this.masterGain.gain.cancelScheduledValues(now);
-      this.masterGain.gain.setValueAtTime(Math.max(0.0001, this.masterGain.gain.value), now);
-      this.masterGain.gain.linearRampToValueAtTime(this.targetGain, now + 0.9);
-      this.startVinylCrackle(ctx, this.masterGain);
-    }
+      if (this.masterGain) {
+        const now = ctx.currentTime;
+        this.masterGain.gain.cancelScheduledValues(now);
+        this.masterGain.gain.setValueAtTime(Math.max(0.0001, this.masterGain.gain.value), now);
+        this.masterGain.gain.linearRampToValueAtTime(this.targetGain, now + 0.45);
+        this.startVinylCrackle(ctx, this.masterGain);
+      }
 
-    this.tick();
+      this.tick();
+      return true;
+    } catch {
+      this.isPlaying = false;
+      return false;
+    }
   }
 
   stop() {
@@ -302,11 +342,22 @@ class DarkLoFiEngine {
       this.masterGain.gain.cancelScheduledValues(now);
       this.masterGain.gain.setValueAtTime(Math.max(0.0001, this.masterGain.gain.value), now);
       this.masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.35);
-      window.setTimeout(() => {
+      this.suspendTimerId = window.setTimeout(() => {
+        this.suspendTimerId = null;
         if (!this.isPlaying && this.ctx && this.ctx.state === 'running') {
           this.ctx.suspend().catch(() => {});
         }
       }, 420);
+    }
+  }
+
+  isRunning(): boolean {
+    return this.isPlaying && this.ctx?.state === 'running';
+  }
+
+  resumeIfBlocked() {
+    if (this.isPlaying && this.ctx && this.ctx.state !== 'running') {
+      this.ctx.resume().catch(() => {});
     }
   }
 
@@ -321,26 +372,58 @@ class DarkLoFiEngine {
 }
 
 export const AmbientSoundToggle: React.FC = () => {
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(true);
   const engineRef = useRef<DarkLoFiEngine | null>(null);
+  const userMutedRef = useRef(false);
 
   useEffect(() => {
-    engineRef.current = new DarkLoFiEngine();
+    const engine = new DarkLoFiEngine();
+    engineRef.current = engine;
+
+    // Attempt autoplay immediately on mount (starts ON by default)
+    engine.start();
+
+    // If browser autoplay policy suspends AudioContext until first interaction,
+    // unlock silently on the user's very first pointer/touch/key gesture unless muted.
+    const unlockOnGesture = () => {
+      if (userMutedRef.current) return;
+      engine.resumeIfBlocked();
+      if (!engine.isRunning()) {
+        engine.start();
+      }
+      if (engine.isRunning()) {
+        cleanup();
+      }
+    };
+
+    const cleanup = () => {
+      window.removeEventListener('pointerdown', unlockOnGesture);
+      window.removeEventListener('touchstart', unlockOnGesture);
+      window.removeEventListener('keydown', unlockOnGesture);
+    };
+
+    window.addEventListener('pointerdown', unlockOnGesture, { passive: true });
+    window.addEventListener('touchstart', unlockOnGesture, { passive: true });
+    window.addEventListener('keydown', unlockOnGesture, { passive: true });
+
     return () => {
-      engineRef.current?.destroy();
+      cleanup();
+      engine.destroy();
       engineRef.current = null;
     };
   }, []);
 
-  const toggle = async () => {
+  const toggle = () => {
     const engine = engineRef.current;
     if (!engine) return;
     if (playing) {
+      userMutedRef.current = true;
       engine.stop();
       setPlaying(false);
     } else {
-      await engine.start();
-      setPlaying(true);
+      userMutedRef.current = false;
+      const started = engine.start();
+      setPlaying(started);
     }
   };
 
