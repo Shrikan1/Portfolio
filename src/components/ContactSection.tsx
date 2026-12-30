@@ -27,6 +27,8 @@ export const ContactSection: React.FC = () => {
   const titleX = useTransform(scrollYProgress, [0, 1], ['-2%', '0%']);
   const footerTopX = useTransform(scrollYProgress, [0.35, 1], ['-2.5%', '0%']);
   const footerBotX = useTransform(scrollYProgress, [0.35, 1], ['2.5%', '0%']);
+  const luffyY = useTransform(scrollYProgress, [0.25, 0.9], [28, 0]);
+  const luffyRotate = useTransform(scrollYProgress, [0.25, 0.9], [-4, 0]);
 
   const contactLinks = [
     {
@@ -124,9 +126,9 @@ export const ContactSection: React.FC = () => {
           </nav>
         </div>
 
-        {/* HUMANKIND-Inspired Illustrated Signature Footer — name is the final element! */}
-        <footer className="relative pt-14 md:pt-20 pb-16 sm:pb-6 md:pb-2 overflow-hidden">
-          <div className="relative mx-auto max-w-[1140px] select-none">
+        {/* HUMANKIND-Inspired Illustrated Signature Footer — sized to fit cleanly in one viewport */}
+        <footer className="relative pt-10 sm:pt-12 md:pt-14 pb-10 sm:pb-4 md:pb-2 overflow-hidden">
+          <div className="relative mx-auto w-full max-w-[min(980px,125svh)] select-none">
             {/* Playful floating developer & flame icons perched on and around the name */}
             <div
               aria-hidden="true"
@@ -227,23 +229,87 @@ export const ContactSection: React.FC = () => {
               aria-label={`${DEVELOPER.name} — back to top`}
               className="block relative"
             >
-              {/* Shrikant lounging comfortably RIGHT ON TOP of his name (bag removed!) */}
+              {/* Monkey D. Luffy sitting cheerfully RIGHT ON TOP of SHRIKANT DHOTRE */}
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                style={{ y: luffyY, rotate: luffyRotate }}
+                initial={{ opacity: 0, scale: 0.92, y: 24 }}
+                whileInView={{ opacity: 1, scale: 1, y: 0 }}
                 viewport={{ once: true, amount: 'some' }}
                 transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
-                className="pointer-events-none relative z-20 flex justify-center -mb-[6.5%] sm:-mb-[5.8%] md:-mb-[5%]"
+                className="relative z-20 flex justify-center pointer-events-none"
               >
-                <img
-                  src="/assets/footer-lounge-nobag.png"
-                  alt="Shrikant Dhotre lounging on top of his name"
-                  className="w-[80%] sm:w-[68%] md:w-[58%] max-w-[640px] h-auto block select-none transition-transform duration-500 ease-out hover:-translate-y-1.5"
-                  style={{
-                    filter:
-                      'drop-shadow(2.5px 0 0 #f0ede6) drop-shadow(-2.5px 0 0 #f0ede6) drop-shadow(0 2.5px 0 #f0ede6) drop-shadow(0 -2.5px 0 #f0ede6) drop-shadow(0 10px 14px rgba(11,11,11,0.22))',
+                <motion.div
+                  animate={{
+                    y: [0, -3.5, 0],
+                    rotate: [-1.1, 1.1, -1.1],
                   }}
-                />
+                  transition={{
+                    repeat: Infinity,
+                    duration: 3.6,
+                    ease: 'easeInOut',
+                  }}
+                  whileHover={{
+                    y: -10,
+                    scale: 1.045,
+                    rotate: -2,
+                    transition: { type: 'spring', stiffness: 360, damping: 16 },
+                  }}
+                  className="pointer-events-auto relative origin-bottom will-change-transform flex justify-center -mb-[clamp(56px,14.5svh,118px)]"
+                >
+                  {/* Subtle anime joy/energy comic ticks floating above Luffy's straw hat */}
+                  <svg
+                    viewBox="0 0 120 44"
+                    fill="none"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -top-[10%] left-1/2 -translate-x-1/2 w-[56%] h-auto z-30"
+                  >
+                    <motion.path
+                      d="M16 34 L6 18"
+                      stroke="#c81e1e"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      animate={{ opacity: [0.2, 1, 0.2], pathLength: [0.4, 1, 0.4] }}
+                      transition={{ repeat: Infinity, duration: 1.9, ease: 'easeInOut' }}
+                    />
+                    <motion.path
+                      d="M60 22 L60 4"
+                      stroke="#0b0b0b"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      animate={{ opacity: [0.25, 1, 0.25], y: [3, -2, 3] }}
+                      transition={{ repeat: Infinity, duration: 1.7, delay: 0.25, ease: 'easeInOut' }}
+                    />
+                    <motion.path
+                      d="M104 34 L114 18"
+                      stroke="#c81e1e"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      animate={{ opacity: [0.2, 1, 0.2], pathLength: [0.4, 1, 0.4] }}
+                      transition={{ repeat: Infinity, duration: 1.9, delay: 0.5, ease: 'easeInOut' }}
+                    />
+                  </svg>
+
+                  {/* Tiny playful "SHIP & SAIL!" stamp speech badge peeking near Luffy */}
+                  <motion.span
+                    aria-hidden="true"
+                    animate={{ y: [0, -4, 0], rotate: [5, 2, 5] }}
+                    transition={{ repeat: Infinity, duration: 3.1, delay: 0.4, ease: 'easeInOut' }}
+                    className="hidden sm:inline-flex items-center gap-1 absolute top-[8%] -right-[56%] border-2 border-ink bg-paper px-2 py-0.5 font-mono text-[9px] font-bold tracking-[0.12em] uppercase text-ink shadow-[2.5px_2.5px_0_#c81e1e] whitespace-nowrap"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-stamp" />
+                    SHIP &amp; SAIL!
+                  </motion.span>
+
+                  <img
+                    src="/assets/footer-luffy.png"
+                    alt="Monkey D. Luffy sitting cheerfully on top of Shrikant Dhotre's name"
+                    className="h-[clamp(175px,42svh,320px)] w-auto block select-none"
+                    style={{
+                      filter:
+                        'drop-shadow(2.5px 0 0 #f0ede6) drop-shadow(-2.5px 0 0 #f0ede6) drop-shadow(0 2.5px 0 #f0ede6) drop-shadow(0 -2.5px 0 #f0ede6) drop-shadow(0 12px 18px rgba(11,11,11,0.28))',
+                    }}
+                  />
+                </motion.div>
               </motion.div>
 
               {/* Line 1: SHRIKANT */}
@@ -337,7 +403,7 @@ export const ContactSection: React.FC = () => {
                 y: { repeat: Infinity, duration: 4.4, ease: 'easeInOut' },
                 rotate: { repeat: Infinity, duration: 4.4, ease: 'easeInOut' },
               }}
-              className="pointer-events-none absolute bottom-[4px] sm:bottom-[6px] left-[0%] sm:left-[1%] md:left-[2%] z-20 w-[68px] sm:w-[116px] md:w-[162px] lg:w-[190px] h-auto block select-none"
+              className="pointer-events-none absolute bottom-[4px] sm:bottom-[6px] left-[0%] sm:left-[1%] md:left-[2%] z-20 w-[62px] sm:w-[100px] md:w-[138px] lg:w-[156px] h-auto block select-none"
               style={{
                 filter:
                   'drop-shadow(2px 0 0 #f0ede6) drop-shadow(-2px 0 0 #f0ede6) drop-shadow(0 2px 0 #f0ede6) drop-shadow(0 -2px 0 #f0ede6)',
@@ -357,7 +423,7 @@ export const ContactSection: React.FC = () => {
                 y: { repeat: Infinity, duration: 4.8, delay: 0.5, ease: 'easeInOut' },
                 rotate: { repeat: Infinity, duration: 4.8, delay: 0.5, ease: 'easeInOut' },
               }}
-              className="pointer-events-none absolute bottom-[4px] sm:bottom-[6px] right-[0%] sm:right-[1%] md:right-[3%] z-20 w-[56px] sm:w-[96px] md:w-[134px] lg:w-[154px] h-auto block select-none"
+              className="pointer-events-none absolute bottom-[4px] sm:bottom-[6px] right-[0%] sm:right-[1%] md:right-[3%] z-20 w-[52px] sm:w-[84px] md:w-[114px] lg:w-[130px] h-auto block select-none"
               style={{
                 filter:
                   'drop-shadow(2px 0 0 #f0ede6) drop-shadow(-2px 0 0 #f0ede6) drop-shadow(0 2px 0 #f0ede6) drop-shadow(0 -2px 0 #f0ede6)',
