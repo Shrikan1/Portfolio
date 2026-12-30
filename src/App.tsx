@@ -10,6 +10,7 @@ import { ProjectsSection } from './components/ProjectsSection';
 import { TechStackSection } from './components/TechStackSection';
 import { EducationSection } from './components/EducationSection';
 import { ContactSection } from './components/ContactSection';
+import { AmbientSoundToggle } from './components/AmbientSoundToggle';
 
 export function App() {
   useEffect(() => {
@@ -43,6 +44,9 @@ export function App() {
 
       {/* Fixed brutalist broadsheet navigation */}
       <Navbar />
+
+      {/* Ambient Dark Lo-Fi / Analog Tape Hip-Hop Toggle (OFF by default) */}
+      <AmbientSoundToggle />
 
       <main>
         <HeroSection />
