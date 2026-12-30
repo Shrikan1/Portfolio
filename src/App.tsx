@@ -34,7 +34,7 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen bg-paper text-ink overflow-x-hidden">
+      <div className="relative min-h-screen bg-paper text-ink overflow-x-clip">
       {/* Global paper / film noise grain texture */}
       <div className="grain-overlay" aria-hidden="true" />
 
