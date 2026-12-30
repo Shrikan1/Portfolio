@@ -145,7 +145,7 @@ export const TechStackSection: React.FC = () => {
           <div className="font-mono text-[9px] leading-[1.55] tracking-[0.22em] text-ink/65 uppercase">
             <div className="text-stamp font-bold flex items-center gap-1.5 mb-0.5">
               <span className="w-3 h-[1.5px] bg-stamp" />
-              <ScrambleText text="SECTION 03 // TECHNICAL STACK" />
+              <ScrambleText text="SECTION 02 // TECHNICAL STACK" />
             </div>
             <div>{totalTools} PRODUCTION TOOLS</div>
           </div>

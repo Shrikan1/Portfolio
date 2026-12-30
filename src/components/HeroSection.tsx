@@ -223,8 +223,8 @@ export const HeroSection: React.FC = () => {
 
         {/* Minimal animated bottom-right scroll cue */}
         <motion.a
-          href="#about"
-          aria-label="Scroll to About section"
+          href="#projects"
+          aria-label="Scroll to Projects section"
           initial={{ opacity: 0 }}
           animate={{ opacity: 0.85 }}
           transition={{ delay: 1.05, duration: 0.6 }}

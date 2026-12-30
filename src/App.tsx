@@ -59,7 +59,7 @@ export function App() {
           ]}
         />
 
-        <AboutSection />
+        <ProjectsSection />
 
         <MarqueeStrip
           variant="light"
@@ -74,7 +74,11 @@ export function App() {
           ]}
         />
 
-        <ProjectsSection />
+        <TechStackSection />
+
+        <EducationSection />
+
+        <AboutSection />
 
         <MarqueeStrip
           variant="hazard"
@@ -86,10 +90,6 @@ export function App() {
             'OPEN FOR INTERNSHIP',
           ]}
         />
-
-        <TechStackSection />
-
-        <EducationSection />
 
         <ContactSection />
       </main>

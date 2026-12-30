@@ -42,7 +42,7 @@ export const AboutSection: React.FC = () => {
           <div className="flex items-center justify-between py-1.5 font-mono text-[9px] md:text-[10px] tracking-[0.22em] font-bold uppercase border-b-2 border-ink">
             <span className="flex items-center gap-2">
               <span className="w-2 h-2 bg-stamp" />
-              SECTION A — ABOUT US &amp; DOSSIER
+              SECTION 04 — ABOUT ME &amp; DOSSIER
             </span>
             <span className="hidden sm:inline text-stamp">SPECIAL FEATURE // 2026</span>
             <span>PAGE 01</span>

@@ -267,7 +267,7 @@ export const ProjectsSection: React.FC = () => {
           <div>
             <div className="font-mono text-[10px] font-bold tracking-[0.26em] text-stamp mb-2 flex items-center gap-2">
               <span className="w-2.5 h-2.5 bg-stamp" />
-              <ScrambleText text="SECTION 02 // SELECTED CASE FILES" />
+              <ScrambleText text="SECTION 01 // SELECTED CASE FILES" />
             </div>
             <motion.div style={{ x: headingX }}>
               <PressReveal direction="mask">

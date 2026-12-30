@@ -4,10 +4,10 @@ import { Menu, X } from 'lucide-react';
 import { DEVELOPER } from '../data/portfolioData';
 
 const NAV_ITEMS = [
-  { label: 'ABOUT', href: '#about', num: '01' },
-  { label: 'PROJECTS', href: '#projects', num: '02' },
-  { label: 'STACK', href: '#stack', num: '03' },
-  { label: 'EDUCATION', href: '#education', num: '04' },
+  { label: 'PROJECTS', href: '#projects', num: '01' },
+  { label: 'STACK', href: '#stack', num: '02' },
+  { label: 'EDUCATION', href: '#education', num: '03' },
+  { label: 'ABOUT', href: '#about', num: '04' },
   { label: 'CONTACT', href: '#contact', num: '05' },
 ];
 
@@ -23,7 +23,7 @@ export const Navbar: React.FC = () => {
   const [visible, setVisible] = useState(false);
   const [timeStr, setTimeStr] = useState('');
   const [scrollPct, setScrollPct] = useState(0);
-  const [activeSection, setActiveSection] = useState('01 // ABOUT');
+  const [activeSection, setActiveSection] = useState('01 // PROJECTS');
 
   useEffect(() => {
     const onScroll = () => {

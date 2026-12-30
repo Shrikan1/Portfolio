@@ -30,7 +30,7 @@ export const EducationSection: React.FC = () => {
           <div>
             <div className="font-mono text-[10px] tracking-[0.26em] text-stamp mb-2 flex items-center gap-2 font-bold">
               <GraduationCap size={14} />
-              <ScrambleText text="SECTION 04 // EXPERIENCE, EDUCATION & CERTS" />
+              <ScrambleText text="SECTION 03 // EXPERIENCE, EDUCATION & CERTS" />
             </div>
             <PressReveal direction="mask">
               <h2
