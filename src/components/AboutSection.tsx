@@ -1,8 +1,8 @@
 import React, { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { DEVELOPER, PRESS_STATS } from '../data/portfolioData';
-import { AboutPressSketch, AdvisoryBadge, BarcodeSVG } from './EditorialArt';
-import { CountUpText, PressReveal, ScrambleText, ScrollRule, TiltCard } from './Reveal';
+import { AboutPressSketch, BarcodeSVG } from './EditorialArt';
+import { CountUpText, PressReveal, ScrollRule, TiltCard } from './Reveal';
 
 export const AboutSection: React.FC = () => {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -46,45 +46,6 @@ export const AboutSection: React.FC = () => {
             </span>
             <span className="hidden sm:inline text-stamp">SPECIAL FEATURE // 2026</span>
             <span>PAGE 01</span>
-          </div>
-        </div>
-
-        {/* Bold Front-Page Black Banner Headline */}
-        <div className="px-4 md:px-8">
-          <PressReveal direction="mask">
-            <div className="bg-ink text-paper p-5 md:p-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-              <div>
-                <div className="font-mono text-[10px] tracking-[0.28em] text-paper/70 mb-2">
-                  <ScrambleText text="// EXCLUSIVE FRONT-PAGE PROFILE" />
-                </div>
-                <h3 className="font-display text-[clamp(2.8rem,7.2vw,6.2rem)] leading-[0.88] tracking-[0.01em] uppercase">
-                  CRAFTING SYSTEMS
-                  <br />
-                  THAT REFUSE TO FAIL
-                </h3>
-              </div>
-
-              <div className="flex lg:flex-col items-center lg:items-end gap-4 shrink-0">
-                <AdvisoryBadge
-                  top="ENGINEER"
-                  middle="VERIFIED"
-                  bottom="SHIP TO PROD"
-                  variant="light"
-                />
-                <span className="font-mono text-[9px] tracking-[0.2em] text-paper/65 hidden lg:block">
-                  BYLINE: {DEVELOPER.name}
-                </span>
-              </div>
-            </div>
-          </PressReveal>
-
-          <div className="bg-ink/95 text-paper border-t border-paper/25 px-4 md:px-6 py-2.5 font-masthead italic text-sm md:text-lg tracking-wide flex items-center justify-between gap-4">
-            <span>
-              &ldquo;Developer turns raw requirements into high-contrast digital architecture.&rdquo;
-            </span>
-            <span className="font-mono not-italic text-[9px] tracking-[0.2em] text-paper/70 shrink-0 hidden md:inline">
-              CONT. BELOW ↓
-            </span>
           </div>
         </div>
 
