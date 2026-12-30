@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Brutalist hard ink offset shadow -->
+  <rect x="8" y="8" width="52" height="52" fill="#0b0b0b" />
+  <!-- Crimson editorial stamp square -->
+  <rect x="4" y="4" width="52" height="52" fill="#c81e1e" stroke="#0b0b0b" stroke-width="3.5" />
+  <!-- Bold condensed poster "S" (cream newsprint #f0ede6) -->
+  <path
+    d="M42.8 20.6C42.2 15.8 37.9 13 30.8 13C23.1 13 18 16.7 18 22.8C18 28.4 21.7 31.3 29.4 33.1L33.2 34C36.6 34.8 38.1 35.8 38.1 37.9C38.1 40.3 35.8 41.8 31.6 41.8C26.9 41.8 24.4 39.9 23.8 36.1L16.5 37.4C17.2 43.9 22.4 48 31.4 48C40.1 48 45.6 44 45.6 37.2C45.6 31.2 41.9 28.2 33.7 26.3L30 25.4C26.6 24.6 25.4 23.7 25.4 21.9C25.4 19.7 27.4 18.6 30.7 18.6C34.2 18.6 36.1 20.1 36.6 22.4L42.8 20.6Z"
+    fill="#f0ede6"
+  />
+  <!-- Subtle broadsheet corner registration bar -->
+  <rect x="44" y="10" width="6" height="2.5" fill="#f0ede6" opacity="0.85" />
+</svg>

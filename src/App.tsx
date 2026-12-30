@@ -1,0 +1,101 @@
+import React, { useEffect } from 'react';
+import { MotionConfig } from 'framer-motion';
+import Lenis from 'lenis';
+import { CustomCursor } from './components/CustomCursor';
+import { Navbar } from './components/ScrollProgressHUD';
+import { HeroSection } from './components/HeroSection';
+import { MarqueeStrip } from './components/Reveal';
+import { AboutSection } from './components/AboutSection';
+import { ProjectsSection } from './components/ProjectsSection';
+import { TechStackSection } from './components/TechStackSection';
+import { EducationSection } from './components/EducationSection';
+import { ContactSection } from './components/ContactSection';
+
+export function App() {
+  useEffect(() => {
+    const lenis = new Lenis({
+      duration: 1.05,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+    });
+
+    let rafId = 0;
+    const raf = (time: number) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+    };
+  }, []);
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="relative min-h-screen bg-paper text-ink overflow-x-hidden">
+      {/* Global paper / film noise grain texture */}
+      <div className="grain-overlay" aria-hidden="true" />
+
+      {/* Custom inverted crosshair cursor */}
+      <CustomCursor />
+
+      {/* Fixed brutalist broadsheet navigation */}
+      <Navbar />
+
+      <main>
+        <HeroSection />
+
+        <MarqueeStrip
+          variant="dark"
+          items={[
+            'SHRIKANT DHOTRE',
+            'FULL STACK DEVELOPER',
+            'REACT.JS & NODE.JS',
+            'POSTGRESQL & GIT',
+            'DOCKER & LINUX VPS',
+            'CGPA 9.12 / 10',
+          ]}
+        />
+
+        <AboutSection />
+
+        <MarqueeStrip
+          variant="light"
+          fast
+          reverse
+          items={[
+            '40 TABLE SCHEMAS MIGRATED',
+            '757 → 0 ESLINT ERRORS',
+            '88 REST APIS TESTED',
+            'RBAC FOR 4 USER ROLES',
+            '92.14% ML TEST ACCURACY',
+          ]}
+        />
+
+        <ProjectsSection />
+
+        <MarqueeStrip
+          variant="hazard"
+          items={[
+            'CROSSQ ~100 USERS',
+            'PLACITO 200+ STUDENTS',
+            'NGINX & SSL/HTTPS',
+            'SOLIDITY & IPFS',
+            'OPEN FOR INTERNSHIP',
+          ]}
+        />
+
+        <TechStackSection />
+
+        <EducationSection />
+
+        <ContactSection />
+      </main>
+    </div>
+    </MotionConfig>
+  );
+}
+
+export default App;

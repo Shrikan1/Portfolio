@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+
+# Local env & tool state
+.env
+.env.*
+.vercel/
+*.log
+.DS_Store
+Thumbs.db
+
+# Local editor / reference assets
+.agents/
+Reference/
+skills-lock.json
+
+# Unused legacy stock assets
+public/assets/hero-portrait.jpg
+public/assets/project-neural.jpg
+public/assets/project-vault.jpg
