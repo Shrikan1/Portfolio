@@ -52,7 +52,7 @@ export const HeroSection: React.FC = () => {
       ref={sectionRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative w-full h-[100svh] min-h-[580px] bg-[#f4f3ef] text-[#0b0b0b] overflow-hidden select-none flex items-center justify-center"
+      className="relative w-full h-[100svh] min-h-[680px] bg-[#f4f3ef] text-[#0b0b0b] overflow-hidden select-none flex items-center justify-center"
     >
       {/* Subtle full-bleed distressed matte paper grain texture */}
       <div
@@ -81,16 +81,16 @@ export const HeroSection: React.FC = () => {
           }}
         />
 
-        {/* LAYER 1: ULTRA-TALL FULL-HEIGHT STACKED POSTER WORDS — subtly blurred for depth behind sharp front portrait */}
+        {/* LAYER 1: ULTRA-TALL FULL-HEIGHT STACKED POSTER WORDS — razor-sharp typography */}
         <motion.div
-          style={{ x: bgShiftX, y: lettersY, scale: lettersScale, filter: 'blur(2.2px)' }}
+          style={{ x: bgShiftX, y: lettersY, scale: lettersScale }}
           initial={{ opacity: 0, clipPath: 'inset(0 0 100% 0)' }}
-          animate={{ opacity: 0.94, clipPath: 'inset(0 0 0% 0)' }}
+          animate={{ opacity: 1, clipPath: 'inset(0 0 0% 0)' }}
           transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-          className="pointer-events-none absolute left-[3%] top-[2.5%] bottom-[2.5%] w-[64%] md:w-[63%] flex flex-col justify-between z-0"
+          className="pointer-events-none absolute left-[2.5%] sm:left-[3%] top-[1.5%] bottom-[1.5%] md:top-[2.5%] md:bottom-[2.5%] w-[66%] md:w-[63%] flex flex-col justify-between z-0"
         >
           {/* Upper word: SHRIKANT */}
-          <div className="w-full h-[47.5%]">
+          <div className="w-full h-[48.5%] md:h-[47.5%]">
             <svg
               viewBox="0 0 100 100"
               preserveAspectRatio="none"
@@ -114,7 +114,7 @@ export const HeroSection: React.FC = () => {
           </div>
 
           {/* Lower word: DHOTRE */}
-          <div className="w-full h-[47%]">
+          <div className="w-full h-[48%] md:h-[47%]">
             <svg
               viewBox="0 0 100 100"
               preserveAspectRatio="none"
@@ -156,7 +156,7 @@ export const HeroSection: React.FC = () => {
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
-          className="pointer-events-none absolute bottom-0 left-[3%] sm:left-[10%] md:left-[12%] lg:left-[15%] w-[64%] sm:w-[54%] md:w-auto md:max-w-[56%] lg:max-w-[52%] md:h-[70%] lg:h-[74%] max-h-[78%] z-30 flex items-end"
+          className="pointer-events-none absolute bottom-0 left-[-4%] w-[94%] max-w-[430px] sm:left-[10%] sm:w-[54%] sm:max-w-none md:left-[12%] md:w-auto md:max-w-[56%] lg:left-[15%] lg:max-w-[52%] md:h-[70%] lg:h-[74%] max-h-[78%] z-30 flex items-end"
         >
           <img
             src="/assets/hero-portrait-cutout.png"
@@ -171,7 +171,7 @@ export const HeroSection: React.FC = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.38, duration: 0.7 }}
-          className="absolute right-[2.5%] sm:right-[4%] md:right-[5%] top-[18%] sm:top-[20%] bottom-[12%] w-[28%] sm:w-[26%] md:w-[24%] z-40 flex flex-col items-center justify-center text-center"
+          className="absolute right-[2.5%] sm:right-[4%] md:right-[5%] top-[11%] bottom-[42%] sm:top-[20%] sm:bottom-[12%] w-[28%] sm:w-[26%] md:w-[24%] z-40 flex flex-col items-center justify-center text-center"
         >
           <motion.div
             animate={{ rotate: 360 }}
@@ -192,7 +192,7 @@ export const HeroSection: React.FC = () => {
             {DEVELOPER.name}
           </h2>
 
-          <div className="w-full space-y-2.5 sm:space-y-3 md:space-y-4">
+          <div className="w-full space-y-1.5 sm:space-y-3 md:space-y-4">
             {HERO_MANIFESTO_LINES.map((block, idx) => (
               <motion.div
                 key={idx}
