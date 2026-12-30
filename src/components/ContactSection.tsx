@@ -126,9 +126,9 @@ export const ContactSection: React.FC = () => {
           </nav>
         </div>
 
-        {/* HUMANKIND-Inspired Illustrated Signature Footer — sized to fit cleanly in one viewport */}
-        <footer className="relative pt-10 sm:pt-12 md:pt-14 pb-10 sm:pb-4 md:pb-2 overflow-hidden">
-          <div className="relative mx-auto w-full max-w-[min(980px,125svh)] select-none">
+        {/* HUMANKIND-Inspired Illustrated Signature Footer — Luffy scaled big to fill the upper viewport space */}
+        <footer className="relative pt-7 sm:pt-8 md:pt-8 pb-8 sm:pb-3 md:pb-1 overflow-hidden">
+          <div className="relative mx-auto w-full max-w-[min(1040px,136svh)] select-none">
             {/* Playful floating developer & flame icons perched on and around the name */}
             <div
               aria-hidden="true"
@@ -254,14 +254,14 @@ export const ContactSection: React.FC = () => {
                     rotate: -2,
                     transition: { type: 'spring', stiffness: 360, damping: 16 },
                   }}
-                  className="pointer-events-auto relative origin-bottom will-change-transform flex justify-center -mb-[clamp(56px,14.5svh,118px)]"
+                  className="pointer-events-auto relative origin-bottom will-change-transform flex justify-center -mb-[clamp(78px,19.5svh,154px)]"
                 >
                   {/* Subtle anime joy/energy comic ticks floating above Luffy's straw hat */}
                   <svg
                     viewBox="0 0 120 44"
                     fill="none"
                     aria-hidden="true"
-                    className="pointer-events-none absolute -top-[10%] left-1/2 -translate-x-1/2 w-[56%] h-auto z-30"
+                    className="pointer-events-none absolute -top-[8.5%] left-1/2 -translate-x-1/2 w-[50%] h-auto z-30"
                   >
                     <motion.path
                       d="M16 34 L6 18"
@@ -303,7 +303,7 @@ export const ContactSection: React.FC = () => {
                   <img
                     src="/assets/footer-luffy.png"
                     alt="Monkey D. Luffy sitting cheerfully on top of Shrikant Dhotre's name"
-                    className="h-[clamp(175px,42svh,320px)] w-auto block select-none"
+                    className="h-[clamp(225px,53svh,420px)] w-auto block select-none"
                     style={{
                       filter:
                         'drop-shadow(2.5px 0 0 #f0ede6) drop-shadow(-2.5px 0 0 #f0ede6) drop-shadow(0 2.5px 0 #f0ede6) drop-shadow(0 -2.5px 0 #f0ede6) drop-shadow(0 12px 18px rgba(11,11,11,0.28))',
